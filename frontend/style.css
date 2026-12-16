@@ -1,0 +1,269 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #263b36;
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #123d35;
+    color: white;
+    padding: 30px 20px;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #b5d1c8;
+    font-size: 13px;
+    margin-bottom: 40px;
+}
+
+nav a {
+    display: block;
+    color: #d5e5df;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+nav a:hover,
+nav a.active {
+    background: #26715f;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    color: #d5e5df;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Main area */
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 35px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #778680;
+}
+
+.profile {
+    background: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+/* Welcome */
+.welcome {
+    background: linear-gradient(120deg, #176b59, #31977b);
+    color: white;
+    padding: 35px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: #e1f3ec;
+}
+
+/* Statistics */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.stat-card h3 {
+    color: #778680;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.stat-card h1 {
+    color: #176b59;
+    font-size: 30px;
+}
+
+/* Panels */
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.panel h2 {
+    margin-bottom: 12px;
+    font-size: 21px;
+}
+
+.panel p {
+    color: #778680;
+    margin-bottom: 20px;
+}
+
+/* Upload */
+input[type="file"] {
+    display: block;
+    margin: 20px 0;
+    padding: 12px;
+    background: #f4f7f6;
+    width: 100%;
+    border-radius: 8px;
+}
+
+button {
+    background: #176b59;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #104d40;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e8eeeb;
+}
+
+th {
+    color: #176b59;
+    background: #f4f8f6;
+}
+
+/* Chatbot */
+#chatMessages {
+    min-height: 100px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #f5f8f6;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.message {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 13px;
+    border: 1px solid #dce5e0;
+    border-radius: 8px;
+    outline: none;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8a9992;
+    font-size: 13px;
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+    .sidebar {
+        width: 180px;
+    }
+
+    .main {
+        margin-left: 180px;
+        width: calc(100% - 180px);
+        padding: 20px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 550px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+}

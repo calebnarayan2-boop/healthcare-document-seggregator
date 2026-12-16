@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndusAyush AI | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>🌿 IndusAyush</h2>
+    <p class="subtitle">AI Healthcare Platform</p>
+
+    <nav>
+        <a href="#" class="active">Dashboard</a>
+        <a href="#upload">Upload Documents</a>
+        <a href="#documents">My Documents</a>
+        <a href="#assistant">AI Assistant</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <p>IndusAyush AI</p>
+        <small>Healthcare Intelligence</small>
+    </div>
+</div>
+
+<div class="main">
+
+    <header>
+        <div>
+            <h1>Patient Dashboard</h1>
+            <p>Manage your medical records with AI.</p>
+        </div>
+        <div class="profile">Patient Portal</div>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome to IndusAyush AI</h2>
+        <p>Your medical documents, intelligently organized in one place.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>Total Documents</h3>
+            <h1 id="totalDocuments">0</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Prescriptions</h3>
+            <h1 id="prescriptions">0</h1>
+        </div>
+
+        <div class="stat-card">
+            <h3>Lab Reports</h3>
+            <h1 id="labReports">0</h1>
+        </div>
+    </section>
+
+    <section class="panel" id="upload">
+        <h2>Upload Medical Documents</h2>
+        <p>Upload PDF, JPG or PNG files. AI will automatically classify them.</p>
+
+        <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg">
+
+        <button onclick="uploadDocument()">Upload Document</button>
+
+        <p id="uploadStatus"></p>
+    </section>
+
+    <section class="panel" id="documents">
+        <h2>My Documents</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Category</th>
+                    <th>Upload Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="documentList">
+                <tr>
+                    <td colspan="3">Loading documents...</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel" id="assistant">
+        <h2>IndusAyush AI Assistant</h2>
+        <p>Ask questions about your uploaded medical documents.</p>
+
+        <div id="chatMessages"></div>
+
+        <div class="chat-input">
+            <input type="text" id="question"
+                   placeholder="Ask something about your records...">
+
+            <button onclick="sendQuestion()">Send</button>
+        </div>
+    </section>
+
+    <footer>
+        IndusAyush AI © 2026 | Healthcare Intelligence Platform
+    </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

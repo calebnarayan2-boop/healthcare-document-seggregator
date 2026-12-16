@@ -1,0 +1,150 @@
+
+const API = "http://127.0.0.1:8000";
+
+// Upload document
+async function uploadDocument() {
+
+    const fileInput = document.getElementById("fileInput");
+    const status = document.getElementById("uploadStatus");
+
+    if (!fileInput.files.length) {
+        status.innerText = "Please select a document first.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    status.innerText = "Uploading and analysing document...";
+
+    try {
+        const response = await fetch(API + "/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.error) {
+            throw new Error(result.detail || result.error || "Upload failed");
+        }
+
+        status.innerText =
+            "Uploaded successfully! Category: " + result.category;
+
+        fileInput.value = "";
+
+        loadDocuments();
+
+    } catch (error) {
+        status.innerText = "Error: " + error.message;
+    }
+}
+
+
+// Load documents
+async function loadDocuments() {
+
+    try {
+        const response = await fetch(API + "/documents");
+        const documents = await response.json();
+
+        const list = document.getElementById("documentList");
+
+        list.innerHTML = "";
+
+        let prescriptions = 0;
+        let labReports = 0;
+
+        documents.forEach(doc => {
+
+            if (doc.category === "Prescriptions") prescriptions++;
+            if (doc.category === "Lab Reports") labReports++;
+
+            const row = document.createElement("tr");
+
+            const filename = document.createElement("td");
+            filename.textContent = doc.filename;
+
+            const category = document.createElement("td");
+            category.textContent = doc.category;
+
+            const date = document.createElement("td");
+            date.textContent = doc.upload_date;
+
+            row.append(filename, category, date);
+            list.appendChild(row);
+        });
+
+        if (documents.length === 0) {
+            list.innerHTML =
+                "<tr><td colspan='3'>No documents uploaded yet.</td></tr>";
+        }
+
+        document.getElementById("totalDocuments").innerText =
+            documents.length;
+
+        document.getElementById("prescriptions").innerText =
+            prescriptions;
+
+        document.getElementById("labReports").innerText =
+            labReports;
+
+    } catch (error) {
+        console.log("Could not load documents:", error);
+    }
+}
+
+
+// Chatbot
+async function sendQuestion() {
+
+    const input = document.getElementById("question");
+    const chat = document.getElementById("chatMessages");
+
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message";
+    userMessage.textContent = "You: " + question;
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    const botMessage = document.createElement("div");
+    botMessage.className = "message";
+    botMessage.textContent = "IndusAyush AI: Thinking...";
+    chat.appendChild(botMessage);
+
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+        const response = await fetch(
+            API + "/chat?question=" + encodeURIComponent(question),
+            {
+                method: "POST"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Chat request failed");
+        }
+
+        botMessage.textContent =
+            "IndusAyush AI: " + result.answer;
+
+    } catch (error) {
+        botMessage.textContent =
+            "IndusAyush AI: Error connecting to the server.";
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+
+// Start dashboard
+loadDocuments();
