@@ -1,9 +1,10 @@
-
 fastapi
 uvicorn
-python-dotenv
-groq
 python-multipart
 pymupdf
-pillow
 pytesseract
+pillow
+python-dotenv
+groq
+scikit-learn
+joblib

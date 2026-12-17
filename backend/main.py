@@ -4,7 +4,14 @@ from pathlib import Path
 from chatbot import ask_chatbot
 from fastapi import FastAPI, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-
+from database import (
+    create_table,
+    add_document,
+    get_documents,
+    get_document_by_id,
+    delete_document
+)
+from fastapi import HTTPException
 from document_reader import read_document
 from classifier import classify_document
 from database import create_table, add_document, get_documents
@@ -111,4 +118,33 @@ def chat(question: str):
     return {
         "question": question,
         "answer": answer
+    }
+@app.delete("/documents/{doc_id}")
+def remove_document(doc_id: int):
+
+    document = get_document_by_id(doc_id)
+
+    if not document:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found"
+        )
+
+    file_path = Path(document[3]).resolve()
+
+    try:
+        file_path.relative_to(STORAGE.resolve())
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid document path"
+        )
+
+    if file_path.exists():
+        file_path.unlink()
+
+    delete_document(doc_id)
+
+    return {
+        "message": "Document deleted successfully"
     }

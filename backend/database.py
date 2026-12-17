@@ -54,3 +54,29 @@ def get_documents():
 
     conn.close()
     return documents
+def get_document_by_id(doc_id):
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM documents WHERE id = ?",
+        (doc_id,)
+    )
+
+    document = cursor.fetchone()
+    conn.close()
+
+    return document
+
+
+def delete_document(doc_id):
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM documents WHERE id = ?",
+        (doc_id,)
+    )
+
+    conn.commit()
+    conn.close()

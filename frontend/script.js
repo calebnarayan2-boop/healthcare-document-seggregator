@@ -72,10 +72,20 @@ async function loadDocuments() {
             const date = document.createElement("td");
             date.textContent = doc.upload_date;
 
-            row.append(filename, category, date);
+            const action = document.createElement("td");
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Delete";
+            deleteBtn.className = "delete-btn";
+
+            deleteBtn.onclick = () => deleteDocument(doc.id);
+
+            action.appendChild(deleteBtn);
+
+            row.append(filename, category, date, action);
+
             list.appendChild(row);
         });
-
         if (documents.length === 0) {
             list.innerHTML =
                 "<tr><td colspan='3'>No documents uploaded yet.</td></tr>";
@@ -148,3 +158,31 @@ async function sendQuestion() {
 
 // Start dashboard
 loadDocuments();
+async function deleteDocument(id) {
+
+    if (!confirm("Are you sure you want to delete this document?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            API + "/documents/" + id,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Delete failed");
+        }
+
+        alert("Document deleted successfully!");
+
+        loadDocuments();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}

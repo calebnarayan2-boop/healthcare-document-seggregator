@@ -267,3 +267,15 @@ footer {
         width: 100%;
     }
 }
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #c0392b;
+}
