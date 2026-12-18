@@ -1,9 +1,11 @@
 
 import shutil
 from pathlib import Path
-from chatbot import ask_chatbot
-from fastapi import FastAPI, UploadFile, File
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+from chatbot import ask_chatbot
 from database import (
     create_table,
     add_document,
@@ -11,10 +13,9 @@ from database import (
     get_document_by_id,
     delete_document
 )
-from fastapi import HTTPException
 from document_reader import read_document
 from classifier import classify_document
-from database import create_table, add_document, get_documents
+from modality_classifier import classify_modality
 
 app = FastAPI()
 
@@ -37,13 +38,16 @@ CATEGORIES = {
     "Other": "other"
 }
 
+
 @app.on_event("startup")
 def startup():
     create_table()
 
+
 @app.get("/")
 def home():
     return {"message": "IndusAyush AI is running"}
+
 
 @app.post("/upload")
 async def upload_document(file: UploadFile = File(...)):
@@ -52,52 +56,110 @@ async def upload_document(file: UploadFile = File(...)):
     extension = Path(file.filename).suffix.lower()
 
     if extension not in allowed:
-        return {"error": "Unsupported file type"}
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file type"
+        )
 
-    temp_path = STORAGE / "temp" / Path(file.filename).name
+    filename = Path(file.filename).name
+
+    temp_path = STORAGE / "temp" / filename
     temp_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(temp_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     try:
-        text = read_document(temp_path)
+        modality = None
+        confidence = None
+        reason = None
+        text = ""
 
-        if not text.strip():
-            return {"error": "No readable text found"}
+        if extension in {".png", ".jpg", ".jpeg"}:
 
-        result = classify_document(text)
+            text = read_document(temp_path)
 
-        category = result["category"]
+            if text.strip():
+                text_result = classify_document(text)
+
+                if text_result["category"] not in ["Scans", "Other"]:
+                    category = text_result["category"]
+                    confidence = float(text_result["confidence"])
+                    reason = text_result["reason"]
+
+                else:
+                    result = classify_modality(temp_path)
+                    category = "Scans"
+                    modality = result["modality"]
+                    confidence = result["confidence"]
+                    reason = "Classified using CNN image model"
+
+            else:
+                result = classify_modality(temp_path)
+                category = "Scans"
+                modality = result["modality"]
+                confidence = result["confidence"]
+                reason = "Classified using CNN image model"
+
+        else:
+            text = read_document(temp_path)
+
+            if not text.strip():
+                raise HTTPException(
+                    status_code=400,
+                    detail="No readable text found in PDF"
+                )
+
+            result = classify_document(text)
+
+            category = result["category"]
+            confidence = float(result["confidence"])
+            reason = result["reason"]
+
         folder = CATEGORIES[category]
 
         destination = STORAGE / folder
+
+        if modality:
+            destination = destination / modality
+
         destination.mkdir(parents=True, exist_ok=True)
 
-        final_path = destination / Path(file.filename).name
+        final_path = destination / filename
+
+        if final_path.exists():
+            raise HTTPException(
+                status_code=409,
+                detail="A file with this name already exists"
+            )
+
         shutil.move(str(temp_path), str(final_path))
 
         add_document(
-            Path(file.filename).name,
+            filename,
             category,
             str(final_path),
-            text
+            text,
+            modality
         )
 
         return {
             "message": "Document uploaded successfully",
-            "filename": file.filename,
+            "filename": filename,
             "category": category,
-            "confidence": result["confidence"],
-            "reason": result["reason"]
+            "modality": modality,
+            "confidence": confidence,
+            "reason": reason
         }
 
     finally:
         if temp_path.exists():
             temp_path.unlink()
 
+
 @app.get("/documents")
 def documents():
+
     records = get_documents()
 
     return [
@@ -106,10 +168,13 @@ def documents():
             "filename": r[1],
             "category": r[2],
             "file_path": r[3],
-            "upload_date": r[5]
+            "upload_date": r[5],
+            "modality": r[6]
         }
         for r in records
     ]
+
+
 @app.post("/chat")
 def chat(question: str):
 
@@ -119,6 +184,8 @@ def chat(question: str):
         "question": question,
         "answer": answer
     }
+
+
 @app.delete("/documents/{doc_id}")
 def remove_document(doc_id: int):
 
@@ -132,9 +199,23 @@ def remove_document(doc_id: int):
 
     file_path = Path(document[3]).resolve()
 
-    try:
-        file_path.relative_to(STORAGE.resolve())
-    except ValueError:
+    current_storage = STORAGE.resolve()
+
+    old_storage = (
+        BASE_DIR.parent / "indusayush_ai" / "storage"
+    ).resolve()
+
+    allowed = False
+
+    for folder in [current_storage, old_storage]:
+        try:
+            file_path.relative_to(folder)
+            allowed = True
+            break
+        except ValueError:
+            continue
+
+    if not allowed:
         raise HTTPException(
             status_code=400,
             detail="Invalid document path"
